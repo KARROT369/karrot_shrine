@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karrot — Loading...</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      overflow: hidden; 
+      background: #000; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    canvas { display: block; }
+    
+    #loading-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      opacity: 1;
+      transition: opacity 0.8s ease-out;
+    }
+    
+    #loading-container.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    #loading-text {
+      position: absolute;
+      bottom: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #FF7F11;
+      z-index: 10;
+    }
+    
+    #loading-text h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(255, 127, 17, 0.8), 0 0 40px rgba(255, 127, 17, 0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    #loading-text .subtitle {
+      font-size: 0.9rem;
+      color: #FFB84C;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+    }
+    
+    #progress-bar {
+      position: absolute;
+      bottom: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 3px;
+      background: rgba(255, 127, 17, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FF7F11, #FFB84C);
+      box-shadow: 0 0 10px #FF7F11;
+      transition: width 0.3s ease;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.7; transform: translateX(-50%) scale(0.98); }
+    }
+    
+    #app-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      opacity: 0;
+      transition: opacity 0.5s ease-in;
+      z-index: 1;
+    }
+    
+    #app-frame.loaded {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-container">
+    <div id="loading-text">
+      <h1>🥕 KARROT</h1>
+      <div class="subtitle">ENTER THE ECOSYSTEM</div>
+    </div>
+    <div id="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+  </div>
+  
+  <!-- The app loads in background -->
+  <iframe id="app-frame" src="karrotshrine.html"></iframe>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.z = 8;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById('loading-container').appendChild(renderer.domElement);
+
+// Lighting
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const directional = new THREE.DirectionalLight(0xffffff, 1.5);
+directional.position.set(5, 7, 5);
+scene.add(directional);
+
+// Load texture for cube walls
+const loader = new THREE.TextureLoader();
+const textureURL = "https://i.postimg.cc/cHjv2726/20250919-172530.jpg";
+
+loader.load(textureURL, (texture) => {
+  texture.encoding = THREE.sRGBEncoding;
+
+  const cubeSize = 4;
+  const cubeGeo = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
+
+  // Wall materials with texture, boosted emissive for neon glow
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    map: texture,
+    emissive: new THREE.Color(0xff6600),
+    emissiveIntensity: 1.2,
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 1
+  });
+
+  // Outer cube walls mesh
+  const wallCube = new THREE.Mesh(cubeGeo, wallMaterial);
+  scene.add(wallCube);
+
+  // Neon edges with same orange as bottom of carrot gradient (#c96500)
+  const edgesGeo = new THREE.EdgesGeometry(cubeGeo);
+  const edgesMat = new THREE.LineBasicMaterial({
+    color: 0xc96500,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    opacity: 1,
+    side: THREE.BackSide
+  });
+  const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+  edges.position.copy(wallCube.position);
+  scene.add(edges);
+
+  // Create carrot texture with slightly more saturation and contrast
+  function createCarrotTexture() {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, size);
+    gradient.addColorStop(0, '#FF8A1C');  // brighter orange top
+    gradient.addColorStop(1, '#c96500');  // richer bottom
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 1500; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = Math.random() * 1.7;
+      const a = 0.03 + Math.random() * 0.12;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(255,220,180,0.25)';
+    ctx.lineWidth = 6;
+    for (let i = 20; i < size; i += 30) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i - 50, size);
+      ctx.stroke();
+    }
+
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  // Carrot body points for lathe geometry
+  const carrotPoints = [
+    new THREE.Vector2(0.05, 0), new THREE.Vector2(0.08, 0.1), new THREE.Vector2(0.12, 0.25),
+    new THREE.Vector2(0.18, 0.45), new THREE.Vector2(0.22, 0.7), new THREE.Vector2(0.25, 1.0),
+    new THREE.Vector2(0.28, 1.3), new THREE.Vector2(0.3, 1.5), new THREE.Vector2(0.25, 1.6),
+    new THREE.Vector2(0.22, 1.65), new THREE.Vector2(0.18, 1.7)
+  ];
+  const carrotGeo = new THREE.LatheGeometry(carrotPoints, 64);
+  const carrotMat = new THREE.MeshStandardMaterial({
+    map: createCarrotTexture(),
+    emissive: new THREE.Color(0xff6a00),
+    emissiveIntensity: 1.1,
+    metalness: 0.5,
+    roughness: 0.4
+  });
+  const carrot = new THREE.Mesh(carrotGeo, carrotMat);
+  carrot.castShadow = true;
+
+  // Stem geometry and material with brighter green
+  const stemHeight = 0.4;
+  const stemGeo = new THREE.CylinderGeometry(0.15, 0.15, stemHeight, 16);
+  const stemMat = new THREE.MeshStandardMaterial({
+    color: 0x4caf50,
+    emissive: 0x2e7d32,
+    emissiveIntensity: 1.2
+  });
+  const stem = new THREE.Mesh(stemGeo, stemMat);
+  stem.castShadow = true;
+
+  // Position carrot and stem
+  carrot.position.y = 0.05;
+  stem.position.y = carrot.position.y + 1.7 - (stemHeight / 2);
+
+  // Leaf group with slightly brighter green
+  const leafGroup = new THREE.Group();
+
+  function createLeafBranch(angle, scale) {
+    const group = new THREE.Group();
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.05 * scale, 0.3 * scale, 0),
+      new THREE.Vector3(0.03 * scale, 0.5 * scale, 0.02 * scale),
+      new THREE.Vector3(0, 0.7 * scale, 0)
+    ]);
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x66bb6a,
+      emissive: 0x388e3c,
+      emissiveIntensity: 1.1,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.95
+    });
+    const tube = new THREE.TubeGeometry(curve, 20, 0.03 * scale, 6, false);
+    const mainLeaf = new THREE.Mesh(tube, leafMat);
+    group.add(mainLeaf);
+
+    for (let t = 0.3; t < 0.8; t += 0.2) {
+      const pt = curve.getPointAt(t);
+      const subGeo = new THREE.PlaneGeometry(0.2 * scale, 0.04 * scale);
+      const mesh1 = new THREE.Mesh(subGeo, leafMat);
+      mesh1.position.copy(pt);
+      mesh1.rotation.y = angle + Math.PI / 4;
+      mesh1.rotation.z = (Math.random() - 0.5) * 0.3;
+      group.add(mesh1);
+
+      const mesh2 = mesh1.clone();
+      mesh2.rotation.y = angle - Math.PI / 4;
+      group.add(mesh2);
+    }
+
+    group.rotation.y = angle;
+    group.position.y = stem.position.y + stemHeight / 2;
+    return group;
+  }
+
+  const leafCount = 10;
+  for (let i = 0; i < leafCount; i++) {
+    const angle = (i / leafCount) * Math.PI * 2;
+    const scale = 1 + Math.random() * 0.5;
+    leafGroup.add(createLeafBranch(angle, scale));
+  }
+
+  // Group carrot, stem, leaves
+  const carrotGroup = new THREE.Group();
+  carrotGroup.add(carrot);
+  carrotGroup.add(stem);
+  carrotGroup.add(leafGroup);
+  scene.add(carrotGroup);
+
+  // Center carrot group
+  const bbox = new THREE.Box3().setFromObject(carrotGroup);
+  const center = new THREE.Vector3();
+  bbox.getCenter(center);
+  carrotGroup.position.sub(center);
+  carrotGroup.position.y += 0.2;
+
+  // Animation
+  const clock = new THREE.Clock();
+  let loaded = false;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Rotate outer cube walls + edges together
+    wallCube.rotation.y = t * 0.5;
+    edges.rotation.y = t * 0.5;
+
+    // Rotate carrot group faster
+    carrotGroup.rotation.y = t * 1.2;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+  
+  // Loading sequence
+  const progressFill = document.getElementById('progress-fill');
+  const loadingContainer = document.getElementById('loading-container');
+  const appFrame = document.getElementById('app-frame');
+  
+  // Simulate loading progress
+  let progress = 0;
+  const loadingInterval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(loadingInterval);
+      
+      // Mark as loaded
+      setTimeout(() => {
+        loadingContainer.classList.add('fade-out');
+        appFrame.classList.add('loaded');
+        
+        // Clean up after transition
+        setTimeout(() => {
+          loadingContainer.style.display = 'none';
+        }, 800);
+      }, 300);
+    }
+    progressFill.style.width = progress + '%';
+  }, 200);
+  
+  // Also listen for iframe load event
+  appFrame.addEventListener('load', () => {
+    loaded = true;
+  });
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

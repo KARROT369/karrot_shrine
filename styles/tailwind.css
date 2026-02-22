@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Customizations */
+@import url('https://fonts.googleapis.com/css2?family=Salty&display=swap');
+
+.bg-hex-bg {
+  background: url('../assets/hex-pattern.png') repeat;
+}
+.ember-animation {
+  <div class="ember-animation absolute inset-0 z-10 pointer-events-none">
+  <img src="assets/ember-particles.gif" alt="Ember Particles Animation" class="w-full h-full object-cover" />
+</div>
+  background: url('../assets/ember-particles.gif') repeat;
+  mix-blend-mode: screen;
+  animation: emberFade 10s infinite;
+}
+
+@keyframes emberFade {
+  0%,100% { opacity: 0.2; }
+  50% { opacity: 0.4; }
+}
+
+.dropdown-btn, .dropdown-menu a {
+  font-family: 'Salty', cursive;
+}
+
+/* 🔥 Ember Animation Layer */
+.ember-animation {
+  background: url('../assets/ember-particles.gif') repeat;
+  opacity: 0.25;
+  mix-blend-mode: screen;
+  animation: emberFloat 80s linear infinite;
+  background-size: cover;
+}
+
+@keyframes emberFloat {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 1000px 1000px;
+  }
+}
