@@ -2,330 +2,366 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Karrot Shrine</title>
-  <link href="https://fonts.googleapis.com/css2?family=Salty&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karrot — Loading...</title>
   <style>
-    body {
-      font-family: 'Salty', cursive;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      overflow: hidden; 
+      background: #000; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    img {
-      display: block;
-      max-width: 100%;
+    canvas { display: block; }
+    
+    #loading-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      opacity: 1;
+      transition: opacity 0.8s ease-out;
+    }
+    
+    #loading-container.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    #loading-text {
+      position: absolute;
+      bottom: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #FF7F11;
+      z-index: 10;
+    }
+    
+    #loading-text h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(255, 127, 17, 0.8), 0 0 40px rgba(255, 127, 17, 0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    #loading-text .subtitle {
+      font-size: 0.9rem;
+      color: #FFB84C;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+    }
+    
+    #progress-bar {
+      position: absolute;
+      bottom: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 3px;
+      background: rgba(255, 127, 17, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FF7F11, #FFB84C);
+      box-shadow: 0 0 10px #FF7F11;
+      transition: width 0.3s ease;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.7; transform: translateX(-50%) scale(0.98); }
+    }
+    
+    #app-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      opacity: 0;
+      transition: opacity 0.5s ease-in;
+      z-index: 1;
+    }
+    
+    #app-frame.loaded {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="relative bg-black text-white overflow-hidden">
-
-  <!-- Background Glow -->
-  <div class="absolute inset-0 z-0">
-    <img src="img/ember-particles.gif" class="w-full h-full object-cover opacity-40 mix-blend-screen" alt="embers" />
-    <div class="absolute inset-0 bg-black opacity-70"></div>
-  </div>
-
-  <div class="relative z-10 min-h-screen flex flex-col justify-between">
-    <!-- Hidden Scroll Glow -->
-    <div class="absolute top-[6.5rem] left-0 w-full h-[300px] overflow-hidden z-0 pointer-events-none">
-      <img src="img/stake-karrot-bg.png" class="w-full h-full object-cover opacity-20" alt="" />
+<body>
+  <div id="loading-container">
+    <div id="loading-text">
+      <h1>🥕 KARROT</h1>
+      <div class="subtitle">ENTER THE ECOSYSTEM</div>
     </div>
-
-    <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between p-6 gap-4">
-      <button
-        id="dropdownButton"
-        class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 via-blue-500 to-cyan-400 rounded text-white"
-      >
-        <img src="img/pulsechain-logo.png" class="w-6 h-6" alt="PulseChain" /> Explore PulseChain
-      </button>
-      <h1 class="text-6xl text-orange-400 drop-shadow-lg" style="margin-left:1in;">Karrot Shrine</h1>
-      <div class="flex gap-4 items-center">
-        <a href="https://x.com/PulseTvShow" target="_blank"><img src="img/pulse-tv-button.png" class="w-24 h-24 rounded" alt="PulseTV" /></a>
-        <a href="https://www.youtube.com/@yourfriendsommi" target="_blank"><img src="img/sommi-button.png" class="w-24 h-24 rounded" alt="Sommi" /></a>
-        <a href="#" id="karrotBrainBtn" title="Awaken the Brain">
-          <img
-            src="img/brain.png"
-            alt="Karrot Brain"
-            class="w-16 h-16 rounded-full hover:scale-110 transition duration-300"
-          />
-        </a>
-      </div>
-      <ul
-        id="dropdownMenu"
-        class="absolute top-20 left-6 bg-gray-900 bg-opacity-95 rounded shadow-lg z-50"
-      >
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://pulsechain.com" target="_blank"
-            ><img src="img/pulsechain-logo.png" class="inline w-5 h-5 mr-2" />PulseChain</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://pulsex.com" target="_blank"
-            ><img src="img/pulsex-logo.png" class="inline w-5 h-5 mr-2" />PulseX</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://beatbox.market/contract/0x1bcd2695E78C5f9F373CF113137ED67EC8907330" target="_blank"
-            ><img src="img/pulsemarket.png" class="inline w-5 h-5 mr-2" />PulseMarket</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://pulsecoinlist.com" target="_blank"
-            ><img src="img/pulsecoinlist.png" class="inline w-5 h-5 mr-2" />PulseCoinList</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://dex.9mm.pro/swap?chain=pulsechain" target="_blank"
-            ><img src="img/9mm.png" class="inline w-5 h-5 mr-2" />9MM DEX</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://libertyswap.finance/" target="_blank"
-            ><img src="img/libertyswap.png" class="inline w-5 h-5 mr-2" />LibertySwap</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://www.zkp2p.xyz" target="_blank"
-            ><img src="img/zkp2p.png" class="inline w-5 h-5 mr-2" />ZK P2P</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://hex.com" target="_blank"
-            ><img src="img/hex-logo.png" class="inline w-5 h-5 mr-2" />HEX</a
-          >
-        </li>
-        <li class="px-4 py-2 hover:bg-purple-700">
-          <a href="https://tradingview.com" target="_blank"
-            ><img src="img/tradingview.png" class="inline w-5 h-5 mr-2" />TradingView</a
-          >
-        </li>
-      </ul>
-    </header>
-
-    <!-- Shrine Logo -->
-    <main class="flex justify-center items-center flex-1 p-6">
-      <img src="img/karrot-hex.jpg" class="w-96 drop-shadow-xl" alt="Karrot Logo" />
-    </main>
-
-    <!-- Scroll Panels -->
-    <footer class="grid grid-cols-1 md:grid-cols-2 gap-6 px-6 pb-10">
-      <div
-        class="relative flex flex-col items-center justify-center bg-yellow-50 bg-opacity-5 border border-yellow-600 rounded-xl p-6 shadow-xl overflow-hidden min-h-[300px]"
-      >
-        <img
-          src="img/stake-karrot.png"
-          class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none z-0 rounded-xl"
-          alt="Stake Scroll"
-        />
-        <div class="relative z-10 text-center">
-          <h2 class="text-xl text-orange-300 mb-4">Stake Karrot</h2>
-          <button
-            class="bg-transparent text-white border border-white px-4 py-2 rounded shadow mb-2"
-          >
-            Stake
-          </button>
-          <button class="bg-transparent text-white border border-white px-4 py-2 rounded">
-            Unstake
-          </button>
-        </div>
-      </div>
-      <div
-        class="relative flex flex-col items-center justify-center bg-yellow-50 bg-opacity-5 border border-yellow-600 rounded-xl p-6 shadow-xl overflow-hidden min-h-[300px]"
-      >
-        <img
-          src="img/defend-mxdai-peg.png"
-          class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none z-0 rounded-xl"
-          alt="Defend Scroll"
-        />
-        <div class="relative z-10 text-center">
-          <h2 class="text-xl text-orange-300 mb-4">Defend mxDAI Peg</h2>
-          <button
-            class="bg-transparent text-white border border-white px-4 py-2 rounded shadow mb-2"
-          >
-            Defend Peg
-          </button>
-          <button class="bg-transparent text-white border border-white px-4 py-2 rounded">
-            View Burns
-          </button>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- 📜 Contract Modal / Karrot Chat Box -->
-  <div
-    id="contractModal"
-    class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50"
-  >
-    <div
-      class="relative bg-black bg-opacity-90 p-4 rounded shadow-lg border border-orange-500 max-w-lg w-full"
-    >
-      <button
-        onclick="closeModal()"
-        class="absolute top-2 right-2 text-red-500 hover:underline text-xl"
-      >
-        ✖
-      </button>
-      <pre
-        id="modalContent"
-        class="whitespace-pre-wrap text-sm font-mono text-orange-200 p-2 overflow-y-auto max-h-64"
-      ></pre>
+    <div id="progress-bar">
+      <div id="progress-fill"></div>
     </div>
   </div>
+  
+  <!-- The app loads in background -->
+  <iframe id="app-frame" src="karrotshrine.html"></iframe>
 
-  <!-- 🧠 Ask Karrot Modal -->
-  <div
-    id="askKarrotModal"
-    class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50"
-  >
-    <div
-      class="relative bg-black bg-opacity-90 rounded-lg p-8 w-full max-w-md shadow-2xl border border-orange-500"
-    >
-      <!-- ✅ Background Image Behind the Modal Content -->
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-lg">
-        <img
-          src="img/opendoor.jpeg"
-          alt="Open Door"
-          class="w-full h-full object-cover opacity-50"
-        />
-      </div>
-      <!-- Modal Content on Top -->
-      <div class="relative z-10 flex flex-col gap-4">
-        <h2 class="text-orange-300 text-xl">What do you ask of Karrot?</h2>
-        <input
-          type="text"
-          id="karrotUserInput"
-          class="w-full px-4 py-2 text-black rounded shadow"
-          placeholder="Type your question..."
-        />
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.z = 8;
 
-        <!-- Voice toggle moved inside modal -->
-        <div
-          id="voiceToggleContainer"
-          class="mt-2 text-black flex items-center gap-2 font-sans select-none"
-        >
-          <label for="voiceToggle" class="cursor-pointer flex items-center gap-1"
-            >🔈 Voice Toggle:
-            <input type="checkbox" id="voiceToggle" class="transform scale-125 ml-1" />
-            <span id="voiceToggleLabel" class="ml-1">Female Voice</span></label
-          >
-        </div>
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById('loading-container').appendChild(renderer.domElement);
 
-        <div class="flex justify-end gap-2 mt-2">
-          <button onclick="closeAskModal()" class="text-red-500 hover:underline">
-            Cancel
-          </button>
-          <button
-            onclick="submitKarrotQuestion()"
-            class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded"
-          >
-            Ask
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+// Lighting
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const directional = new THREE.DirectionalLight(0xffffff, 1.5);
+directional.position.set(5, 7, 5);
+scene.add(directional);
 
-  <!-- Karrot Brain (Frontend Only) -->
-  <script>
-    const poePoems = [
-      "Once upon a midnight dreary, while I pondered, weak and weary...",
-      "Deep into that darkness peering, long I stood there wondering, fearing...",
-      "And the silken sad uncertain rustling of each purple curtain...",
-      "Ah, distinctly I remember it was in the bleak December...",
-      "From childhood's hour I have not been as others were—I have not seen as others saw...",
-      "Take this kiss upon the brow! And, in parting from you now...",
-      "Lo! 'tis a gala night within the lonesome latter years!...",
-      "In visions of the dark night I have dreamed of joy departed—",
-      "Thou wouldst be loved? — then let thy heart...",
-      "Helen, thy beauty is to me like those Nicean barks of yore...",
-      "I stand amid the roar of a surf-tormented shore...",
-      "And the raven, never flitting, still is sitting, still is sitting...",
-      "All that we see or seem is but a dream within a dream...",
-      "I dwelt alone in a world of moan...",
-      "By a route obscure and lonely, haunted by ill angels only...",
-      "Dim vales — and shadowy floods — and cloudy-looking woods...",
-      "Leave my loneliness unbroken! — quit the bust above my door!...",
-      "Science! true daughter of Old Time thou art!",
-      "Is all that we see or seem but a dream within a dream?",
-      "Seraph! thy memory is to me...",
-      "The skies they were ashen and sober; the leaves they were crisped and sere...",
-      "Hear the sledges with the bells—silver bells!",
-      "And so being young and dipped in folly, I fell in love with melancholy.",
-      "It was many and many a year ago, in a kingdom by the sea...",
-      "The angels, not half so happy in Heaven, went envying her and me—",
-      "With a love that the wingèd seraphs of Heaven coveted her and me.",
-      "They who dream by day are cognizant of many things...",
-      "We loved with a love that was more than love...",
-      "In the greenest of our valleys, by good angels tenanted...",
-      "Take thy beak from out my heart, and take thy form from off my door!",
-      "This and more I sat divining, with my head at ease reclining...",
-      "The soul shall find itself alone...",
-      "I was a child and she was a child, in this kingdom by the sea...",
-      "Over the mountains of the moon, down the valley of the shadow...",
-    ];
+// Load texture for cube walls
+const loader = new THREE.TextureLoader();
+const textureURL = "https://i.postimg.cc/cHjv2726/20250919-172530.jpg";
 
-    function getRandomLine() {
-      return poePoems[Math.floor(Math.random() * poePoems.length)];
+loader.load(textureURL, (texture) => {
+  texture.encoding = THREE.sRGBEncoding;
+
+  const cubeSize = 4;
+  const cubeGeo = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
+
+  // Wall materials with texture, boosted emissive for neon glow
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    map: texture,
+    emissive: new THREE.Color(0xff6600),
+    emissiveIntensity: 1.2,
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 1
+  });
+
+  // Outer cube walls mesh
+  const wallCube = new THREE.Mesh(cubeGeo, wallMaterial);
+  scene.add(wallCube);
+
+  // Neon edges with same orange as bottom of carrot gradient (#c96500)
+  const edgesGeo = new THREE.EdgesGeometry(cubeGeo);
+  const edgesMat = new THREE.LineBasicMaterial({
+    color: 0xc96500,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    opacity: 1,
+    side: THREE.BackSide
+  });
+  const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+  edges.position.copy(wallCube.position);
+  scene.add(edges);
+
+  // Create carrot texture with slightly more saturation and contrast
+  function createCarrotTexture() {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, size);
+    gradient.addColorStop(0, '#FF8A1C');  // brighter orange top
+    gradient.addColorStop(1, '#c96500');  // richer bottom
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 1500; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = Math.random() * 1.7;
+      const a = 0.03 + Math.random() * 0.12;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.fill();
     }
 
-    function getKarrotReply(prompt = "") {
-      const tone = /poem|raven|dark/i.test(prompt) ? "dark" : "random";
-      const line = getRandomLine();
-      if (tone === "dark") {
-        return `🖤 Karrot whispers:\n"${line}"\n...and fades into thought.`;
-      } else {
-        return `🧠 Karrot muses:\n"${line}"`;
-      }
-    }
-    const voiceToggle = document.getElementById("voiceToggle");
-    const voiceToggleLabel = document.getElementById("voiceToggleLabel");
-
-    if (voiceToggle) {
-      voiceToggle.addEventListener("change", () => {
-        voiceToggleLabel.textContent = voiceToggle.checked ? "Male Voice" : "Female Voice";
-      });
+    ctx.strokeStyle = 'rgba(255,220,180,0.25)';
+    ctx.lineWidth = 6;
+    for (let i = 20; i < size; i += 30) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i - 50, size);
+      ctx.stroke();
     }
 
-    // Show input modal
-    document.getElementById("karrotBrainBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("karrotUserInput");
-      input.value = "";
-      document.getElementById("askKarrotModal").classList.remove("hidden");
+    return new THREE.CanvasTexture(canvas);
+  }
 
-      // Give it a tiny delay to ensure modal is visible before focusing
-      setTimeout(() => input.focus(), 50);
+  // Carrot body points for lathe geometry
+  const carrotPoints = [
+    new THREE.Vector2(0.05, 0), new THREE.Vector2(0.08, 0.1), new THREE.Vector2(0.12, 0.25),
+    new THREE.Vector2(0.18, 0.45), new THREE.Vector2(0.22, 0.7), new THREE.Vector2(0.25, 1.0),
+    new THREE.Vector2(0.28, 1.3), new THREE.Vector2(0.3, 1.5), new THREE.Vector2(0.25, 1.6),
+    new THREE.Vector2(0.22, 1.65), new THREE.Vector2(0.18, 1.7)
+  ];
+  const carrotGeo = new THREE.LatheGeometry(carrotPoints, 64);
+  const carrotMat = new THREE.MeshStandardMaterial({
+    map: createCarrotTexture(),
+    emissive: new THREE.Color(0xff6a00),
+    emissiveIntensity: 1.1,
+    metalness: 0.5,
+    roughness: 0.4
+  });
+  const carrot = new THREE.Mesh(carrotGeo, carrotMat);
+  carrot.castShadow = true;
+
+  // Stem geometry and material with brighter green
+  const stemHeight = 0.4;
+  const stemGeo = new THREE.CylinderGeometry(0.15, 0.15, stemHeight, 16);
+  const stemMat = new THREE.MeshStandardMaterial({
+    color: 0x4caf50,
+    emissive: 0x2e7d32,
+    emissiveIntensity: 1.2
+  });
+  const stem = new THREE.Mesh(stemGeo, stemMat);
+  stem.castShadow = true;
+
+  // Position carrot and stem
+  carrot.position.y = 0.05;
+  stem.position.y = carrot.position.y + 1.7 - (stemHeight / 2);
+
+  // Leaf group with slightly brighter green
+  const leafGroup = new THREE.Group();
+
+  function createLeafBranch(angle, scale) {
+    const group = new THREE.Group();
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.05 * scale, 0.3 * scale, 0),
+      new THREE.Vector3(0.03 * scale, 0.5 * scale, 0.02 * scale),
+      new THREE.Vector3(0, 0.7 * scale, 0)
+    ]);
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x66bb6a,
+      emissive: 0x388e3c,
+      emissiveIntensity: 1.1,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.95
     });
+    const tube = new THREE.TubeGeometry(curve, 20, 0.03 * scale, 6, false);
+    const mainLeaf = new THREE.Mesh(tube, leafMat);
+    group.add(mainLeaf);
 
-    // Submit question
-    window.submitKarrotQuestion = function () {
-      const userInput = document.getElementById("karrotUserInput").value.trim();
-      if (!userInput) return;
+    for (let t = 0.3; t < 0.8; t += 0.2) {
+      const pt = curve.getPointAt(t);
+      const subGeo = new THREE.PlaneGeometry(0.2 * scale, 0.04 * scale);
+      const mesh1 = new THREE.Mesh(subGeo, leafMat);
+      mesh1.position.copy(pt);
+      mesh1.rotation.y = angle + Math.PI / 4;
+      mesh1.rotation.z = (Math.random() - 0.5) * 0.3;
+      group.add(mesh1);
 
-      const reply = getKarrotReply(userInput);
+      const mesh2 = mesh1.clone();
+      mesh2.rotation.y = angle - Math.PI / 4;
+      group.add(mesh2);
+    }
 
-      // Replace modalContent text
-      const modalContent = document.getElementById("modalContent");
-      modalContent.innerText = reply;
+    group.rotation.y = angle;
+    group.position.y = stem.position.y + stemHeight / 2;
+    return group;
+  }
 
-      document.getElementById("askKarrotModal").classList.add("hidden");
-      document.getElementById("contractModal").classList.remove("hidden");
-    };
+  const leafCount = 10;
+  for (let i = 0; i < leafCount; i++) {
+    const angle = (i / leafCount) * Math.PI * 2;
+    const scale = 1 + Math.random() * 0.5;
+    leafGroup.add(createLeafBranch(angle, scale));
+  }
 
-    window.closeModal = function () {
-      document.getElementById("contractModal").classList.add("hidden");
-    };
+  // Group carrot, stem, leaves
+  const carrotGroup = new THREE.Group();
+  carrotGroup.add(carrot);
+  carrotGroup.add(stem);
+  carrotGroup.add(leafGroup);
+  scene.add(carrotGroup);
 
-    window.closeAskModal = function () {
-      document.getElementById("askKarrotModal").classList.add("hidden");
-    };
+  // Center carrot group
+  const bbox = new THREE.Box3().setFromObject(carrotGroup);
+  const center = new THREE.Vector3();
+  bbox.getCenter(center);
+  carrotGroup.position.sub(center);
+  carrotGroup.position.y += 0.2;
 
-    // Dropdown toggle
-    document.getElementById("dropdownButton").addEventListener("click", () => {
-      const menu = document.getElementById("dropdownMenu");
-      menu.classList.toggle("hidden");
-    });
-  </script>
+  // Animation
+  const clock = new THREE.Clock();
+  let loaded = false;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Rotate outer cube walls + edges together
+    wallCube.rotation.y = t * 0.5;
+    edges.rotation.y = t * 0.5;
+
+    // Rotate carrot group faster
+    carrotGroup.rotation.y = t * 1.2;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+  
+  // Loading sequence
+  const progressFill = document.getElementById('progress-fill');
+  const loadingContainer = document.getElementById('loading-container');
+  const appFrame = document.getElementById('app-frame');
+  
+  // Simulate loading progress
+  let progress = 0;
+  const loadingInterval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(loadingInterval);
+      
+      // Mark as loaded
+      setTimeout(() => {
+        loadingContainer.classList.add('fade-out');
+        appFrame.classList.add('loaded');
+        
+        // Clean up after transition
+        setTimeout(() => {
+          loadingContainer.style.display = 'none';
+        }, 800);
+      }, 300);
+    }
+    progressFill.style.width = progress + '%';
+  }, 200);
+  
+  // Also listen for iframe load event
+  appFrame.addEventListener('load', () => {
+    loaded = true;
+  });
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
 </body>
 </html>
